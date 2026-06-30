@@ -1,0 +1,42 @@
+{% extends 'base.html' %}
+{% load static %}
+{% load check_package %}
+{% load mathfilters %}
+{% block content %}
+<link rel="stylesheet" type="text/css" href="{% static 'bootstrap-icons/font/bootstrap-icons.css' %}" />
+<section class="container my-4">
+      <h1 class="text-center mb-4 section-heading border-bottom pb-2">Feedback</h1>
+<main class="row justify-content-center">
+    <div class="col-md-6 col-lg-4"> <div class="card shadow-sm p-4"> <form method="POST">
+                {% csrf_token %}
+                
+                <div class="mb-3">
+                    <label for="name" class="form-label">Name</label>
+                    <input type="text" class="form-control" placeholder="Enter your name" name="name" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="email" class="form-label">Email</label>
+                    <input type="email" class="form-control" name="email" placeholder="Enter your email" required />
+                </div>
+
+                <div class="mb-3">
+                    <label for="msg" class="form-label">Message</label>
+                    <textarea class="form-control" placeholder="Write your message here..." name="msg" rows="4" required></textarea>
+                </div>
+
+                <div class="d-grid">
+                    <button type="submit" class="btn btn-dark">Give Feedback</button>
+                </div>
+            </form>
+        </div>
+        
+        <div class="text-center mt-3">
+            <a href="{% url 'home' %}" class="text-decoration-none">
+                <i class="bi bi-arrow-left"></i> Back to Home
+            </a>
+        </div>
+    </div>
+</main>
+</section>
+{% endblock %}
