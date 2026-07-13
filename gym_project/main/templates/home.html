@@ -2,75 +2,92 @@
 {% load static %}
 {% block content %}
 <!-- Main Start -->
-    <main>
-    	<!-- banner Start -->
-    	<div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
-		  <div class="carousel-inner">
-		  	{% for banner in banners %}
-		    <div class="carousel-item {% if forloop.counter == 1 %} active {% endif %}">
-		      <img src="{{banner.img.url}}" class="d-block w-100" alt="Slide 1"></a>
-		    </div>
-		    {% endfor %}
-		  </div>
-		  <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
-		    <span class="carousel-control-prev-icon" aria-hidden="true"></span>
-		    <span class="visually-hidden">Previous</span>
-		  </button>
-		  <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
-		    <span class="carousel-control-next-icon" aria-hidden="true"></span>
-		    <span class="visually-hidden">Next</span>
-		  </button>
-		</div>
-		<!-- End Banner -->
-		<!-- Services -->
-		<section class="container my-4">
-			<h1 class="text-center mb-4 section-heading">Services</h1>
-			<div class="row">
-				{% for service in services %}
-				<div class="col-md-4">
-					<div class="card">
-					  <img src="{{service.img.url}}" class="card-img-top" alt="...">
-					  <div class="card-body">
-					    <h3 class="card-title">{{service.title}}</h3>
-					    <p class="card-text">{{service.detail}}</p>
-					    <a href="#" class="btn btn-primary">Read More</a>
-					  </div>
-					</div>
-				</div>
-				{% endfor %}
-			</div>
-		</section>
-		<!-- End -->
+<main>
+    <!-- banner Start -->
+    <div id="carouselExampleControls" class="carousel slide" data-bs-ride="carousel">
+      <div class="carousel-inner">
+        {% for banner in banners %}
+        <div class="carousel-item {% if forloop.counter == 1 %} active {% endif %}">
+          <div class="position-relative" style="height: 60vh; min-height: 400px; overflow: hidden;">
+            <img src="{{banner.img.url}}" class="d-block w-100 h-100" style="object-fit: cover; filter: brightness(0.4);" alt="Fitness Fury Slide">
+            <div class="carousel-caption d-none d-md-block text-start" style="bottom: 25%;">
+              <h1 class="display-3 fw-bold text-white mb-2" style="font-family: 'Outfit', sans-serif;">UNLEASH YOUR LIMITS</h1>
+              <p class="fs-4 text-warning mb-4">High performance training, expert coaching, and premium facilities.</p>
+              <a href="{% url 'pricing' %}" class="btn btn-primary btn-lg px-4 py-2 text-uppercase">Join Fitness Fury</a>
+            </div>
+          </div>
+        </div>
+        {% endfor %}
+      </div>
+      <button class="carousel-control-prev" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="prev">
+        <span class="carousel-control-prev-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Previous</span>
+      </button>
+      <button class="carousel-control-next" type="button" data-bs-target="#carouselExampleControls" data-bs-slide="next">
+        <span class="carousel-control-next-icon" aria-hidden="true"></span>
+        <span class="visually-hidden">Next</span>
+      </button>
+    </div>
+    <!-- End Banner -->
 
-		<!-- Testimonials -->
-		<section class="container-fluid bg-light py-4 mt-5 border-top border-bottom">
-			<div class="container">
-				<div class="row">
-					<div class="col-md-5">
-							<h1 class="mb-4 section-heading">About Us</h1>
-							<p class="lh-base">Gyms are become the essential part of our lives, providing best exercise and building facilities to our society. Therefore, at the management end there. necessary steps to maintain the records of every individual including trainer, trainees, and staff But maintaining the records on paper is very difficult So, it is necessary to have a computerized system that manages all these issues. Thus, working on the management system for Gym Industry are the basis of our project. We have developed an automated version of the manual system, named as Gymnasium Management System. This system also provides excellent security of data at to its user.
-.</p>
-							<p><a href="{% url 'pagedetail' 1 %}" class="btn btn-info text-white">Read More</a></p>
-					</div>
-					<div class="col-md-6 offset-1">
-							<h1 class="mb-4 section-heading">Gallery <a href="#" class="float-end btn btn-info text-white mt-2">View All</a></h1>
-							<div class="gallery">
-								{% for gimg in gimgs %}
-								<a href="{{gimg.img.url}}" data-lightbox="gallery"><img src="{{gimg.img.url}}" width="155" class="img-thumbnail" alt="{{gimg.alt_text}}"></a>
-								{% endfor %}
-							</div>
-					</div>
-				</div>
-			</div>
-		</section>
-		<!-- End Testimonials -->
-
-    </main>
+    <!-- Services -->
+    <section class="container my-5 py-4">
+        <div class="text-center">
+            <h1 class="section-heading text-center">OUR PREMIUM SERVICES</h1>
+            <p class="text-muted col-md-6 mx-auto mb-5">We provide state of the art programs led by elite trainers to help you achieve peak physical condition.</p>
+        </div>
+        <div class="row g-4">
+            {% for service in services %}
+            <div class="col-md-4">
+                <div class="card h-100">
+                  <div style="height: 220px; overflow: hidden;">
+                    <img src="{{service.img.url}}" class="w-100 h-100" style="object-fit: cover; transition: transform 0.5s ease;" onmouseover="this.style.transform='scale(1.08)'" onmouseout="this.style.transform='scale(1)'" alt="{{service.title}}">
+                  </div>
+                  <div class="card-body p-4">
+                    <h3 class="card-title text-warning mb-3">{{service.title}}</h3>
+                    <p class="card-text text-muted">{{service.detail}}</p>
+                  </div>
+                </div>
+            </div>
+            {% endfor %}
+        </div>
+    </section>
     <!-- End -->
+
+    <!-- About & Gallery -->
+    <section class="container-fluid py-5 mt-5" style="background-color: var(--bg-secondary); border-top: 1px solid var(--border-color); border-bottom: 1px solid var(--border-color);">
+        <div class="container">
+            <div class="row align-items-center g-5">
+                <div class="col-lg-5">
+                    <h1 class="section-heading">ABOUT FITNESS FURY</h1>
+                    <p class="lh-lg text-muted mb-4">Gyms have become an essential part of our lives, providing fitness and physical training facilities. At Fitness Fury, we prioritize records and structure for every individual—including trainers, members, and staff. We have digitized the traditional manual registry system into an automated Gymnasium Management System. Our system ensures high data security and a premium, responsive experience for all members.</p>
+                    <p class="mb-0"><a href="{% url 'pagedetail' 1 %}" class="btn btn-info text-white px-4 py-2">READ MORE <i class="bi bi-arrow-right-short ms-1"></i></a></p>
+                </div>
+                <div class="col-lg-6 offset-lg-1">
+                    <div class="d-flex justify-content-between align-items-center mb-4">
+                        <h1 class="section-heading mb-0">GALLERY SNEAK PEEK</h1>
+                        <a href="{% url 'gallery' %}" class="btn btn-sm btn-outline-primary px-3">VIEW ALL</a>
+                    </div>
+                    <div class="row g-3">
+                        {% for gimg in gimgs %}
+                        <div class="col-4">
+                            <a href="{{gimg.img.url}}" data-lightbox="gallery" title="{{gimg.alt_text}}">
+                                <img src="{{gimg.img.url}}" class="img-fluid img-thumbnail w-100" style="height: 120px; object-fit: cover;" alt="{{gimg.alt_text}}">
+                            </a>
+                        </div>
+                        {% endfor %}
+                    </div>
+                </div>
+            </div>
+        </div>
+    </section>
+    <!-- End About & Gallery -->
+
+</main>
+<!-- End -->
 
 <!-- LightBox css -->
 <link rel="stylesheet" type="text/css" href="{% static 'lightbox2-2.11.3/dist/css/lightbox.min.css' %}" />
 <!-- LightBox Js -->
 <script type="text/javascript" src="{% static 'lightbox2-2.11.3/dist/js/lightbox.min.js' %}"></script>
-
 {% endblock %}

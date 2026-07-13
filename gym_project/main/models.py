@@ -154,6 +154,7 @@ class Subscription(models.Model):
 	plan=models.ForeignKey(SubPlan, on_delete=models.CASCADE,null=True)
 	price=models.CharField(max_length=50)
 	reg_date=models.DateField(auto_now_add=True,null=True)
+	total_months=models.IntegerField(default=1,null=True)
 
 # Trainer
 class Trainer(models.Model):

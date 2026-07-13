@@ -1,12 +1,39 @@
 {% extends 'base.html' %}
+{% load static %}
 {% block content %}
-    <!-- Main Start -->
-    <main>
-		<!-- Services -->
-		<section class="container my-4">
-			<h3>Thanks for Payment</h3>
-		</section>
-		<!-- End -->
-    </main>
-    <!-- End -->
+<main>
+	<section class="container my-5 py-5">
+		<div class="row justify-content-center">
+			<div class="col-md-6 col-lg-5 text-center">
+				<div class="card p-5 shadow-sm border-0">
+					<div class="mb-4">
+						<i class="bi bi-patch-check-fill text-success" style="font-size: 5rem; filter: drop-shadow(0 0 10px rgba(16, 185, 129, 0.4));"></i>
+					</div>
+					<h2 class="text-white fw-bold mb-3">PAYMENT SUCCESSFUL</h2>
+					<p class="text-muted mb-4">Welcome to Fitness Fury! Your membership plan has been successfully activated.</p>
+					
+					<div class="bg-dark p-3 rounded border border-secondary mb-4 text-start">
+						<div class="d-flex justify-content-between mb-2">
+							<span class="text-muted">Package:</span>
+							<span class="fw-bold text-white">{{ plan.title }}</span>
+						</div>
+						<div class="d-flex justify-content-between mb-2">
+							<span class="text-muted">Duration:</span>
+							<span class="fw-bold text-white">{{ months }} Month(s)</span>
+						</div>
+						<div class="d-flex justify-content-between">
+							<span class="text-muted">Amount Paid:</span>
+							<span class="fw-bold text-warning">₹{{ price }}</span>
+						</div>
+					</div>
+
+					<div class="d-grid gap-2">
+						<a href="{% url 'user_dashboard' %}" class="btn btn-primary py-3 text-uppercase fw-bold"><i class="bi bi-speedometer2 me-2"></i>Go to Dashboard</a>
+						<a href="{% url 'home' %}" class="btn btn-outline-secondary py-2">Back to Home</a>
+					</div>
+				</div>
+			</div>
+		</div>
+	</section>
+</main>
 {% endblock %}

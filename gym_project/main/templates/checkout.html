@@ -3,100 +3,147 @@
 {% block content %}
 <main>
 		<!-- Services -->
-		<section class="container my-4">
-			<h1 class="text-center mb-4 section-heading border-bottom pb-2">Checkout</h1>
-				<table class="table table-bordered">
-					<thead class="table-warning">
-						<tr>
-							<th>Plan</th>
-							<th>Plan Detail</th>
-							<th>Payment For</th>
-						</tr>
-					</thead>
-					<tbody>
-						<tr>
-							<td>
-								<table class="table-bordered table">
-									<tr>
-										<th>Name</th>
-										<td>{{plan.title}}</td>
-									</tr>
-									<tr>
-										<th>Price</th>
-										<td>₹{{plan.price}}</td>
-									</tr>
-									<tr>
-										<th>Max Member</th>
-										<td>30</td>
-									</tr>
-									<tr>
-										<th>Already Registered</th>
-										<td>15</td>
-									</tr>
-									<tr>
-										<th>Balance Seats</th>
-										<td>15</td>
-									</tr>
-								</table>
-							</td>
-							<td>
-								<ul class="list-unstyled">
-				              	{% for feature in plan.subplanfeature_set.all %}
-						            <li>{{feature.title}}</li>
-				            	{% endfor %}
-					            </ul>
-							</td>
-							<td>
-								<table class="table table-bordered">
-									{% for discount in plan.plandiscount_set.all %}
-							            <tr>
-											<td><input data-planprice="{{plan.price}}" data-discount="{{discount.total_discount}}" type="radio" id="validity{{discount.id}}" name="validity" class="select-validity" value="{{discount.total_months}}" /></td>
-											<th><label for="validity{{discount.id}}">{{discount.total_months}} Month</label></th>
-											<td>{{discount.total_discount}}%</td>
-										</tr>
-					            	{% endfor %}
-								</table>
-							</td>
-						</tr>
-					</tbody>
-					<tfoot class="table-info">
-						<tr>
-							<td></td>
-							<th>Total Amount</th>
-							<td><b>₹<span class="totalAmount">{{plan.price}}</span></b></td>
-						</tr>
-						<tr>
-							<td colspan="2"></td>
-							<td>
-								<form method="post" action="{% url 'checkout_session' plan.id %}">
-									{% csrf_token %}
-									<input type="submit" value="Proceed to Payment" class="btn btn-primary" />
-								</form>
-							</td>
-						</tr>
-					</tfoot>
-				</table>
-		</section>
-		<!-- End -->
-    </main>
+		<section class="container my-5 py-4">
+			<h1 class="section-heading text-center mb-5">SECURE CHECKOUT</h1>
+			<div class="row g-4 justify-content-center">
+				<div class="col-lg-8">
+					<div class="card p-4 shadow-sm">
+						<h3 class="text-warning mb-4"><i class="bi bi-cart-check-fill me-2"></i>Order Summary</h3>
+						
+						<table class="table table-bordered align-middle">
+							<thead class="table-warning">
+								<tr>
+									<th>Plan</th>
+									<th>Plan Detail</th>
+									<th>Duration Option</th>
+								</tr>
+							</thead>
+							<tbody>
+								<tr>
+									<td style="width: 35%;">
+										<table class="table table-borderless mb-0">
+											<tr>
+												<th class="text-muted">Name:</th>
+												<td class="fw-bold text-white">{{plan.title}}</td>
+											</tr>
+											<tr>
+												<th class="text-muted">Base Price:</th>
+												<td class="fw-bold text-warning">₹{{plan.price}}</td>
+											</tr>
+											<tr>
+												<th class="text-muted">Seats Capacity:</th>
+												<td>{{plan.max_member}}</td>
+											</tr>
+										</table>
+									</td>
+									<td style="width: 30%;">
+										<ul class="list-unstyled mb-0 text-muted">
+										{% for feature in plan.subplanfeature_set.all %}
+											<li class="mb-1"><i class="bi bi-check2 text-success me-1"></i>{{feature.title}}</li>
+										{% endfor %}
+										</ul>
+									</td>
+									<td style="width: 35%;">
+										<div class="d-flex flex-column gap-2">
+											<div class="form-check p-2 rounded border border-secondary bg-dark-50">
+												<input data-planprice="{{plan.price}}" data-discount="0" type="radio" id="validity_default" name="validity_select" class="form-check-input select-validity ms-1" value="1" checked />
+												<label class="form-check-label fw-bold text-white ms-4" for="validity_default">1 Month (No Discount)</label>
+											</div>
+											{% for discount in plan.plandiscount_set.all %}
+											<div class="form-check p-2 rounded border border-secondary">
+												<input data-planprice="{{plan.price}}" data-discount="{{discount.total_discount}}" type="radio" id="validity{{discount.id}}" name="validity_select" class="form-check-input select-validity ms-1" value="{{discount.total_months}}" />
+												<label class="form-check-label fw-bold text-white ms-4" for="validity{{discount.id}}">{{discount.total_months}} Months ({{discount.total_discount}}% Off)</label>
+											</div>
+											{% endfor %}
+										</div>
+									</td>
+								</tr>
+							</tbody>
+							<tfoot class="table-info">
+								<tr>
+									<td colspan="2" class="text-end fw-bold">Grand Total:</td>
+									<td><b class="text-warning fs-5">₹<span class="totalAmount">{{plan.price}}</span></b></td>
+								</tr>
+							</tfoot>
+						</table>
+						
+						<!-- Payment Method Selection -->
+						<h3 class="text-warning mt-5 mb-4"><i class="bi bi-wallet2 me-2"></i>Select Payment Method</h3>
+						<div class="row g-3 mb-4">
+							<div class="col-md-6">
+								<div class="payment-selector-card active" id="pay_stripe">
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="pay_mode_radio" id="radio_stripe" checked>
+										<label class="form-check-label fw-bold text-white fs-5 ms-2" for="radio_stripe">
+											<i class="bi bi-credit-card-2-front text-warning me-2"></i>Stripe Payment
+										</label>
+									</div>
+									<p class="text-muted small mt-2 mb-0">Pay securely with Credit/Debit card online via Stripe checkout.</p>
+								</div>
+							</div>
+							<div class="col-md-6">
+								<div class="payment-selector-card" id="pay_sandbox">
+									<div class="form-check">
+										<input class="form-check-input" type="radio" name="pay_mode_radio" id="radio_sandbox">
+										<label class="form-check-label fw-bold text-white fs-5 ms-2" for="radio_sandbox">
+											<i class="bi bi-shield-check text-success me-2"></i>Simulated Sandbox
+										</label>
+									</div>
+									<p class="text-muted small mt-2 mb-0">Immediate activation (Free Simulation) for evaluation/testing.</p>
+								</div>
+							</div>
+						</div>
 
+						<form method="post" action="{% url 'checkout_session' plan.id %}" id="checkoutForm">
+							{% csrf_token %}
+							<!-- Hidden fields to hold user choices -->
+							<input type="hidden" name="validity_months" id="validity_months" value="1" />
+							<input type="hidden" name="payment_mode" id="payment_mode" value="stripe" />
+							
+							<div class="d-grid gap-2">
+								<button type="submit" class="btn btn-primary py-3 text-uppercase fw-bold fs-5"><i class="bi bi-shield-lock-fill me-2"></i>Proceed to Payment</button>
+							</div>
+						</form>
+					</div>
+				</div>
+			</div>
+		</section>
+</main>
 
 <script type="text/javascript">
 	$(document).ready(function(){
-		$(".select-validity").on('click',function(){
-			var _planPrice=$(this).attr('data-planprice');
-			var _planValid=$(this).val();
-			var _planDisc=$(this).attr('data-discount');
-			var _totalPrice=_planPrice*_planValid;
-			if(_planDisc>0){
-				var _calDisc=_totalPrice*_planDisc/100;
-				_calDisc=_totalPrice-_calDisc;
-			}else{
-				_calDisc=_planPrice;
+		// Price recalculation
+		$(".select-validity").on('click', function(){
+			var _planPrice = parseFloat($(this).attr('data-planprice'));
+			var _planValid = parseInt($(this).val());
+			var _planDisc = parseFloat($(this).attr('data-discount'));
+			var _totalPrice = _planPrice * _planValid;
+			
+			if(_planDisc > 0){
+				var _calDisc = _totalPrice * _planDisc / 100;
+				_calDisc = _totalPrice - _calDisc;
+			} else {
+				_calDisc = _totalPrice;
 			}
-			$(".totalAmount").text(_calDisc);
+			
+			$(".totalAmount").text(_calDisc.toFixed(0));
+			$("#validity_months").val(_planValid);
+		});
+
+		// Payment method selection
+		$("#pay_stripe").on('click', function(){
+			$(".payment-selector-card").removeClass("active");
+			$(this).addClass("active");
+			$("#radio_stripe").prop("checked", true);
+			$("#payment_mode").val("stripe");
+		});
+
+		$("#pay_sandbox").on('click', function(){
+			$(".payment-selector-card").removeClass("active");
+			$(this).addClass("active");
+			$("#radio_sandbox").prop("checked", true);
+			$("#payment_mode").val("sandbox");
 		});
 	});
 </script>
-
 {% endblock %}

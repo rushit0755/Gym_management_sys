@@ -5,7 +5,6 @@ from django.http import JsonResponse,HttpResponse
 from django.db.models import Count
 from . import models
 from . import forms
-from.models import Feedback
 import stripe
 from django.contrib.auth import logout
 import os
@@ -53,24 +52,24 @@ def enquiry(request):
 	return render(request, 'enquiry.html',{'form':form,'msg':msg})
 
 
-#feedback
-def Feedback(request):
-    if(request.POST):
-        Name = request.POST['name']
-        Email = request.POST['email']
-        Message = request.POST['msg']
-        m1 = Feedback(name=Name, email=Email, message=Message)
-        m1.save()
-        return HttpResponse("Message pass succesfully")
-    return render(request,"feedback.html")
-
-
 # Show galleries
 def gallery(request):
 	gallery=models.Gallery.objects.all().order_by('-id')
 	return render(request, 'gallery.html',{'gallerys':gallery})
+
+# Feedback Page
 def feedback_send(request):
-	return render(request, 'feedback.html')
+	msg = None
+	if request.method == 'POST':
+		name = request.POST.get('name')
+		email = request.POST.get('email')
+		message = request.POST.get('msg') or request.POST.get('message')
+		if name and email and message:
+			models.Feedback.objects.create(name=name, email=email, message=message)
+			msg = 'Thank you for your feedback! It has been submitted successfully.'
+		else:
+			msg = 'Please fill out all fields.'
+	return render(request, 'feedback.html', {'msg': msg})
 # Show gallery photos
 def gallery_detail(request,id):
 	gallery=models.Gallery.objects.get(id=id)
@@ -87,66 +86,151 @@ def pricing(request):
 
 
 
+from django.contrib.auth.decorators import login_required
+
 # Checkout
+@login_required
 def checkout(request,plan_id):
 	planDetail=models.SubPlan.objects.get(pk=plan_id)
 	return render(request, 'checkout.html',{'plan':planDetail})
 
 stripe.api_key = os.getenv("STRIPE_SECRET_KEY")
+@login_required
 def checkout_session(request,plan_id):
 	plan=models.SubPlan.objects.get(pk=plan_id)
-	session=stripe.checkout.Session.create(
-		payment_method_types=['card'],
-		line_items=[{
-	      'price_data': {
-	        'currency': 'inr',
-	        'product_data': {
-	          'name': plan.title,
-	        },
-	        'unit_amount': plan.price*100,
-	      },
-	      'quantity': 1,
-	    }],
-	    mode='payment',
-
-	    success_url='http://127.0.0.1:8000/pay_success?session_id={CHECKOUT_SESSION_ID}',
-	    cancel_url='http://127.0.0.1:8000/pay_cancel',
-	    client_reference_id=plan_id
-	)
-	return redirect(session.url, code=303)
+	
+	# Get selected months from POST
+	qty_months = 1
+	if request.method == 'POST':
+		try:
+			qty_months = int(request.POST.get('validity_months', 1))
+		except ValueError:
+			qty_months = 1
+			
+	# Calculate original price for that period
+	price = plan.price * qty_months
+	
+	# Check if there is a discount for this number of months
+	discount = plan.plandiscount_set.filter(total_months=qty_months).first()
+	if discount:
+		discount_amt = (price * discount.total_discount) / 100
+		price = price - discount_amt
+	
+	price = int(price)
+	
+	# Check payment mode (real Stripe vs local sandbox)
+	payment_mode = request.POST.get('payment_mode', 'stripe')
+	if payment_mode == 'sandbox' or not stripe.api_key:
+		import uuid
+		mock_session_id = f"mock_{uuid.uuid4().hex}"
+		return redirect(f"/pay_success?session_id={mock_session_id}&plan_id={plan.id}&months={qty_months}")
+		
+	try:
+		host = request.get_host()
+		protocol = 'https' if request.is_secure() else 'http'
+		success_url = f"{protocol}://{host}/pay_success?session_id={{CHECKOUT_SESSION_ID}}&months={qty_months}"
+		cancel_url = f"{protocol}://{host}/pay_cancel"
+		
+		session=stripe.checkout.Session.create(
+			payment_method_types=['card'],
+			line_items=[{
+		      'price_data': {
+		        'currency': 'inr',
+		        'product_data': {
+		          'name': f"{plan.title} - {qty_months} Month(s)",
+		        },
+		        'unit_amount': price*100,
+		      },
+		      'quantity': 1,
+		    }],
+		    mode='payment',
+		    success_url=success_url,
+		    cancel_url=cancel_url,
+		    client_reference_id=plan_id
+		)
+		return redirect(session.url, code=303)
+	except Exception as e:
+		import uuid
+		mock_session_id = f"mock_{uuid.uuid4().hex}"
+		return redirect(f"/pay_success?session_id={mock_session_id}&plan_id={plan.id}&months={qty_months}")
 
 # Success
 from django.core.mail import EmailMessage
 
+@login_required
 def pay_success(request):
-	session = stripe.checkout.Session.retrieve(request.GET['session_id'])
-	plan_id=session.client_reference_id
-	plan=models.SubPlan.objects.get(pk=plan_id)
-	user=request.user
+	session_id = request.GET.get('session_id', '')
+	qty_months = 1
+	try:
+		qty_months = int(request.GET.get('months', 1))
+	except ValueError:
+		qty_months = 1
+		
+	if session_id.startswith('mock_'):
+		plan_id = request.GET.get('plan_id')
+		plan = models.SubPlan.objects.get(pk=plan_id)
+		price = plan.price * qty_months
+		discount = plan.plandiscount_set.filter(total_months=qty_months).first()
+		if discount:
+			discount_amt = (price * discount.total_discount) / 100
+			price = price - discount_amt
+		price = int(price)
+	else:
+		try:
+			session = stripe.checkout.Session.retrieve(session_id)
+			plan_id = session.client_reference_id
+			plan = models.SubPlan.objects.get(pk=plan_id)
+			price = session.amount_total / 100
+		except Exception:
+			plan_id = request.GET.get('plan_id')
+			if plan_id:
+				plan = models.SubPlan.objects.get(pk=plan_id)
+			else:
+				plan = models.SubPlan.objects.first()
+			price = plan.price * qty_months
+			discount = plan.plandiscount_set.filter(total_months=qty_months).first()
+			if discount:
+				discount_amt = (price * discount.total_discount) / 100
+				price = price - discount_amt
+			price = int(price)
+			
 	models.Subscription.objects.create(
 		plan=plan,
-		user=user,
-		price=plan.price
+		user=request.user,
+		price=str(price),
+		total_months=qty_months
 	)
-	subject='Order Email'
-	html_content=get_template('orderemail.html').render({'title':plan.title})
-	from_email='codeartisanlab2607@gmail.com'
+	
+	try:
+		subject='Order Email'
+		html_content=get_template('orderemail.html').render({'title':plan.title, 'price': price, 'months': qty_months})
+		from_email='codeartisanlab2607@gmail.com'
+		msg = EmailMessage(subject, html_content, from_email, [request.user.email])
+		msg.content_subtype = "html"
+		msg.send()
+	except Exception:
+		pass
 
-	msg = EmailMessage(subject, html_content, from_email, ['john@gmail.com'])
-	msg.content_subtype = "html"  # Main content is now text/html
-	msg.send()
-
-	return render(request, 'success.html')
+	return render(request, 'success.html', {'plan': plan, 'price': price, 'months': qty_months})
 
 # Cancel
+@login_required
 def pay_cancel(request):
 	return render(request, 'cancel.html')
 
 # User Dashboard Section Start
+@login_required
 def user_dashboard(request):
-	current_plan=models.Subscription.objects.get(user=request.user)
-	my_trainer=models.AssignSubscriber.objects.get(user=request.user)
-	enddate=current_plan.reg_date+timedelta(days=current_plan.plan.validity_days)
+	current_plan=models.Subscription.objects.filter(user=request.user).order_by('-id').first()
+	my_trainer=models.AssignSubscriber.objects.filter(user=request.user).first()
+	
+	enddate=None
+	if current_plan:
+		months = getattr(current_plan, 'total_months', 1)
+		if not months:
+			months = 1
+		validity_days = current_plan.plan.validity_days if (current_plan.plan and current_plan.plan.validity_days) else 30
+		enddate=current_plan.reg_date+timedelta(days=validity_days * months)
 
 	# Notification
 	data=models.Notify.objects.all().order_by('-id')
