@@ -57,6 +57,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   color: var(--text-main) !important;
   background: linear-gradient(135deg, #fff 40%, var(--accent) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .navbar .nav-link {
@@ -94,6 +95,7 @@ h1, h2, h3, h4, h5, h6, .navbar-brand {
   display: inline-block;
   background: linear-gradient(135deg, #fff 50%, var(--accent) 100%);
   -webkit-background-clip: text;
+  background-clip: text;
   -webkit-text-fill-color: transparent;
 }
 .section-heading::after {
